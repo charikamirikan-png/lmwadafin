@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج الموظفين</title>
+    <style>
+
+body {
+    font-family: Arial, sans-serif;
+direction: rtl;
+}
+h1{
+    color: red;
+}
+
+#employee-form {
+    width: 40%;
+    margin: 15px auto;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+}
+
+input[type="text"], input[type="number"], input[type="date"] {
+    width: 90%;
+    height: 30px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+
+button[type="button"] {
+    width: 60%;
+    height: 40px;
+    background-color: #4CAF50;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 20px;
+}
+
+#employees-table {
+    margin-top: 40px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 50%;
+    margin-right: 100px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: right;
+}
+
+th {
+    background-color: #f0f0f0;
+}
+
+#print-btn {
+    margin-top: 40px;
+    width: 90px;
+    height: 40px;
+    background-color: #4CAF50;
+    color: #fff;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#invoice {
+    margin-top: 40px;
+}
+
+
+    </style>
+</head>
+<body>
+    <center>
+    <h1>برنامج الموظفين</h1>
+    </center>
+    <form id="employee-form">
+        <label for="name">اسم الموظف:</label>
+        <input type="text" id="name" name="name"><br><br>
+        <label for="monthly-salary">راتب الشهري:</label>
+        <input type="text" id="monthly-salary" name="monthly-salary"><br><br>
+        <label for="daily-salary">راتب اليومي:</label>
+        <input type="text" id="daily-salary" name="daily-salary"><br><br>
+        <label for="date">التاريخ:</label>
+        <input type="date" id="date" name="date"><br><br>
+        <button type="button" id="add-btn">إضافة موظف</button>
+        <button type="button" id="clear-btn">مسح البيانات</button>
+    </form>
+
+    <div id="employees-table"></div>
+    <button id="print-btn">طباعة الفاتورة</button>
+
+    <div id="invoice"></div>
+
+<script>
+
+let employees = [];
+
+document.getElementById('add-btn').addEventListener('click', () => {
+    const name = document.getElementById('name').value;
+    const monthlySalary = document.getElementById('monthly-salary').value;
+    const dailySalary = document.getElementById('daily-salary').value;
+    const date = document.getElementById('date').value;
+    employees.push({
+        name: name,
+        monthlySalary: monthlySalary,
+        dailySalary: dailySalary,
+        date: date
+    });
+    updateEmployeesTable();
+    clearForm();
+});
+
+function updateEmployeesTable() {
+    const tableHtml = `
+        <table border="1">
+            <tr>
+                <th>اسم الموظف</th>
+                <th>راتب الشهري</th>
+                <th>راتب اليومي</th>
+                <th>التاريخ</th>
+            </tr>
+            ${employees.map((employee, index) => `
+                <tr>
+                    <td>${employee.name}</td>
+                    <td>${employee.monthlySalary}</td>
+                    <td>${employee.dailySalary}</td>
+                    <td>${employee.date}</td>
+                </tr>
+            `).join('')}
+        </table>
+    `;
+    document.getElementById('employees-table').innerHTML = tableHtml;
+}
+
+function clearForm() {
+    document.getElementById('name').value = '';
+    document.getElementById('monthly-salary').value = '';
+    document.getElementById('daily-salary').value = '';
+    document.getElementById('date').value = '';
+}
+
+
+document.getElementById('print-btn').addEventListener('click', () => {
+    const invoiceHtml = `
+    <center dir="rtl">
+            <h2>فاتورة الموظفين</h2>
+            <table border="1" style="width: 70%; border-collapse: collapse;">
+                <tr>
+                    <th style="background-color: #f0f0f0; padding: 10px; text-align: right;">اسم الموظف</th>
+                    <th style="background-color: #f0f0f0; padding: 10px; text-align: right;">راتب الشهري</th>
+                    <th style="background-color: #f0f0f0; padding: 10px; text-align: right;">راتب اليومي</th>
+                    <th style="background-color: #f0f0f0; padding: 10px; text-align: right;">التاريخ</th>
+                </tr>
+                ${employees.map((employee, index) => `
+                    <tr>
+                        <td style="padding: 10px; text-align: right;">${employee.name}</td>
+                        <td style="padding: 10px; text-align: right;">${employee.monthlySalary}</td>
+                        <td style="padding: 10px; text-align: right;">${employee.dailySalary}</td>
+                        <td style="padding: 10px; text-align: right;">${employee.date}</td>
+                    </tr>
+                `).join('')}
+            </table>
+        </center>
+    `;
+    document.getElementById('invoice').innerHTML = invoiceHtml;
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(invoiceHtml);
+    printWindow.print();
+});
+
+document.getElementById('clear-btn').addEventListener('click', () => {
+    employees = [];
+    updateEmployeesTable();
+    clearForm();
+    document.getElementById('invoice').innerHTML = '';
+});
+
+
+</script>
+</body>
+</html>
